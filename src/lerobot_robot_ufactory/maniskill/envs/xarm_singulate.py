@@ -14,7 +14,7 @@ from mani_skill.utils.scene_builder.table import TableSceneBuilder
 from mani_skill.utils.structs import Pose
 from .base_random_env import DefaultCameraEnv, DefaultRandomizationConfig
 from .robot.so101 import SO101
-
+from .robot.xarm6.xarm6 import XArm6 
 
 @dataclass
 class SeparateRandomizationConfig(DefaultRandomizationConfig):
@@ -24,9 +24,9 @@ class SeparateRandomizationConfig(DefaultRandomizationConfig):
     randomize_item_color: bool = False
 
 
-@register_env("LiftInstruments-v6", max_episode_steps=50)
+@register_env("XLiftInstruments-v1", max_episode_steps=50)
 class Separate(DefaultCameraEnv):
-    SUPPORTED_ROBOTS = ["so101", "panda", "fetch"]
+    SUPPORTED_ROBOTS = ["so101", "panda", "fetch", "xarm6"]
     SUPPORTED_OBS_MODES = [
         "none",
         "state",
@@ -38,7 +38,7 @@ class Separate(DefaultCameraEnv):
         "rgb+depth+segmentation",
         "rgb+depth+segmentation+state",
     ]
-    agent: Union[SO101, Panda, Fetch]
+    agent: Union[SO101, Panda, Fetch, XArm6]
 
     instrument_spawn_xy_range = 0.02
     instrument_spawn_z_base = 0.008
@@ -58,7 +58,7 @@ class Separate(DefaultCameraEnv):
     def __init__(
         self,
         *args,
-        robot_uids="so101",
+        robot_uids="xarm6",
         control_mode="pd_joint_target_delta_pos",
         domain_randomization_config: Union[SeparateRandomizationConfig, dict] = SeparateRandomizationConfig(),
         domain_randomization=False,
@@ -70,11 +70,15 @@ class Separate(DefaultCameraEnv):
                     solver_velocity_iterations=2,
                     enable_ccd=True,
                 ),
+                gpu_memory_config=dict(
+                    max_rigid_contact_count=1048576,
+                    max_rigid_patch_count=1048576,
+                ),
             ),
         **kwargs,
     ):
         self.base_z_rot = 0
-        self.rest_qpos = SO101.keyframes["start"].qpos.tolist()
+        self.rest_qpos = XArm6.keyframes["home"].qpos.tolist()
 
         self.domain_randomization_config = SeparateRandomizationConfig()
         merged_domain_randomization_config = asdict(self.domain_randomization_config)
@@ -96,6 +100,7 @@ class Separate(DefaultCameraEnv):
             control_mode=control_mode,
             domain_randomization=domain_randomization,
             domain_randomization_config=self.domain_randomization_config,
+            sim_config=sim_config,
             **kwargs,
         )
 
@@ -109,17 +114,17 @@ class Separate(DefaultCameraEnv):
             else False,
         )
 
-    def _load_camera_mount(self):
-        """Matches the wrist camera alignment from LiftCube exactly."""
-        super()._load_camera_mount()
-        if hasattr(self, "wrist_camera") and self.wrist_camera is not None:
-            pos = getattr(env_cal, "WRIST_CAMERA_BASE_POS", (-0.0130, 0.0520, -0.0520))
-            rot = getattr(env_cal, "WRIST_CAMERA_BASE_ROT_RAD", (np.deg2rad(-101.0), np.deg2rad(81.0), np.deg2rad(-31.0)))
-            fov = getattr(env_cal, "WRIST_CAMERA_FOV", np.deg2rad(71.0))
+    # def _load_camera_mount(self):
+    #     """Matches the wrist camera alignment from LiftCube exactly."""
+    #     super()._load_camera_mount()
+    #     if hasattr(self, "wrist_camera") and self.wrist_camera is not None:
+    #         pos = getattr(env_cal, "WRIST_CAMERA_BASE_POS", (-0.0130, 0.0520, -0.0520))
+    #         rot = getattr(env_cal, "WRIST_CAMERA_BASE_ROT_RAD", (np.deg2rad(-101.0), np.deg2rad(81.0), np.deg2rad(-31.0)))
+    #         fov = getattr(env_cal, "WRIST_CAMERA_FOV", np.deg2rad(71.0))
             
-            self.wrist_camera.set_local_pose(sapien.Pose(p=pos, q=euler2quat(*rot)))
-            if hasattr(self.wrist_camera, "set_fov"):
-                self.wrist_camera.set_fov(fov)
+    #         self.wrist_camera.set_local_pose(sapien.Pose(p=pos, q=euler2quat(*rot)))
+    #         if hasattr(self.wrist_camera, "set_fov"):
+    #             self.wrist_camera.set_fov(fov)
 
     def _get_mesh_center(self, obj_path: str) -> np.ndarray:
         vertices = []
@@ -332,6 +337,10 @@ class Separate(DefaultCameraEnv):
             self.table_scene.initialize(env_idx)
             self.table_scene.table.set_pose(self.table_pose)
 
+            print("Rest qpos shape:", self.rest_qpos.shape if hasattr(self.rest_qpos, "shape") else len(self.rest_qpos))
+            print("Robot qpos shape:", self.agent.robot.qpos.shape)
+            print("Robot active joint names:", [j.name for j in self.agent.robot.active_joints])
+
             self.agent.robot.set_qpos(
                 self.rest_qpos
                 + torch.randn(size=(b, self.rest_qpos.shape[-1]))
@@ -468,10 +477,10 @@ class Separate(DefaultCameraEnv):
 
         robot_touching_mat = self.agent.is_touching(self.table_mat)
 
-        self.obj_1_lift_stage_complete 
-        self.obj_2_lift_stage_complete
-        self.obj_3_lift_stage_complete
-        self.obj_4_lift_stage_complete
+        # self.obj_1_lift_stage_complete 
+        # self.obj_2_lift_stage_complete
+        # self.obj_3_lift_stage_complete
+        # self.obj_4_lift_stage_complete
 
         success = item_lifted & is_item_grasped & reached_rest_qpos
 
