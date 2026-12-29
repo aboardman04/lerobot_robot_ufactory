@@ -5,6 +5,7 @@
 ```bash
 python test_sim_env.py
 ```
+### Teleoperate in Sim
 ### Train Environment Task
 ```bash
 python train_sim.py --num_envs=128 --num-updates 4
