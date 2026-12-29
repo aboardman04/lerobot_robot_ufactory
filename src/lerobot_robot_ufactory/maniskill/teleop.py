@@ -1,5 +1,6 @@
 import time
 import numpy as np
+import torch
 import gymnasium as gym
 import pygame
 
@@ -29,26 +30,37 @@ SIM_BACKEND = "gpu"
 
 
 # ============================================================
+# HOME JOINT POSITIONS
+# ============================================================
+
+# Desired robot starting configuration.
+#
+# These are the six xArm6 arm joint angles, in RADIANS.
+# Change these values to define your preferred starting pose.
+#
+# Order:
+# [Joint 1, Joint 2, Joint 3, Joint 4, Joint 5, Joint 6]
+
+HOME_JOINT_POSITIONS = [
+    -0.13,   # Joint 1
+    -0.45,   # Joint 2
+    -0.5,   # Joint 3
+    -0.14,   # Joint 4
+    0.15,   # Joint 5
+    -0.3,   # Joint 6
+]
+
+
+# ============================================================
 # SIMULATION FREQUENCY
 # ============================================================
 
-# Physics simulation frequency.
-# SIM_FREQ = 200
-
-# Robot control frequency.
-# Increasing this makes keyboard commands more responsive.
 CONTROL_FREQ = 50
 
 
 # ============================================================
 # JOINT VELOCITY SETTINGS
 # ============================================================
-
-# Commanded joint velocities.
-# Units are rad/s, assuming the velocity controller uses
-# physical velocity bounds of -1 to +1.
-
-# You can adjust each joint independently.
 
 JOINT_SPEEDS = [
     0.25,  # Joint 1
@@ -64,23 +76,18 @@ JOINT_SPEEDS = [
 # GRIPPER SETTINGS
 # ============================================================
 
-# Based on your observation, these commands are reversed
-# from our original assumptions.
-
-GRIPPER_OPEN = 0.81
-GRIPPER_CLOSE = 0.0
+GRIPPER_OPEN = 0.0
+GRIPPER_CLOSE = 0.81
 
 
 # ============================================================
 # DISPLAY SETTINGS
 # ============================================================
 
-# How frequently terminal positions update.
 POSITION_PRINT_INTERVAL = 0.25
 
-# Pygame window dimensions.
 WINDOW_WIDTH = 560
-WINDOW_HEIGHT = 380
+WINDOW_HEIGHT = 520
 
 
 # ============================================================
@@ -100,7 +107,7 @@ JOINT_KEYS = [
 
 
 # ============================================================
-# HELPER FUNCTIONS
+# ROBOT POSITION FUNCTIONS
 # ============================================================
 
 def get_robot_positions(env):
@@ -109,24 +116,85 @@ def get_robot_positions(env):
 
     qpos = robot.get_qpos()
 
-    # Convert GPU tensor to NumPy.
     if hasattr(qpos, "detach"):
         qpos = qpos.detach().cpu().numpy()
 
     qpos = np.asarray(qpos)
 
-    # Remove environment batch dimension.
     if qpos.ndim > 1:
         qpos = qpos[0]
 
-    # First six joints are the arm.
     arm_positions = qpos[:6]
 
-    # Seventh joint is the active gripper joint.
     gripper_position = qpos[6]
 
     return arm_positions, gripper_position
 
+
+# ============================================================
+# RESET ENVIRONMENT TO HOME POSITION
+# ============================================================
+
+def reset_environment(env, seed=None):
+
+    print("\nResetting environment...")
+
+    # Reset the ManiSkill environment.
+    if seed is None:
+        env.reset()
+    else:
+        env.reset(seed=seed)
+
+    robot = env.unwrapped.agent.robot
+
+    # Read the current joint positions.
+    # This preserves the gripper's current reset configuration.
+    qpos = robot.get_qpos().clone()
+
+    # Convert the desired home positions to a tensor
+    # with the correct device and data type.
+    home_positions = torch.as_tensor(
+        HOME_JOINT_POSITIONS,
+        dtype=qpos.dtype,
+        device=qpos.device
+    )
+
+    # Replace only the six arm joint positions.
+    # Leave the gripper joints at their reset positions.
+    qpos[..., :6] = home_positions
+
+    # Apply the new joint positions.
+    robot.set_qpos(qpos)
+
+    # Zero all joint velocities so the robot starts stationary.
+    robot.set_qvel(torch.zeros_like(robot.get_qvel()))
+
+    # GPU sim: push the buffered state into the simulator, then read it back.
+    scene = env.unwrapped.scene
+    if scene.gpu_sim_enabled:
+        scene._gpu_apply_all()
+        scene.px.gpu_update_articulation_kinematics()
+        scene._gpu_fetch_all()
+
+    # Make the controller start from the new pose.
+    env.unwrapped.agent.controller.reset()
+
+    print("\nRobot returned to home position:")
+
+    for i, angle in enumerate(HOME_JOINT_POSITIONS):
+
+        print(
+            f"Joint {i + 1}: "
+            f"{angle:+.3f} rad "
+            f"({np.rad2deg(angle):+.1f} deg)"
+        )
+
+    print("\nEnvironment reset successfully.")
+
+
+# ============================================================
+# EPISODE STATUS
+# ============================================================
 
 def check_episode_done(terminated, truncated):
 
@@ -197,36 +265,18 @@ def update_display(
 
         "JOINT POSITIONS",
 
-        "Joint 1: "
-        f"{arm_positions[0]:+.3f} rad | "
-        f"{positions_deg[0]:+.1f} deg",
-
-        "Joint 2: "
-        f"{arm_positions[1]:+.3f} rad | "
-        f"{positions_deg[1]:+.1f} deg",
-
-        "Joint 3: "
-        f"{arm_positions[2]:+.3f} rad | "
-        f"{positions_deg[2]:+.1f} deg",
-
-        "Joint 4: "
-        f"{arm_positions[3]:+.3f} rad | "
-        f"{positions_deg[3]:+.1f} deg",
-
-        "Joint 5: "
-        f"{arm_positions[4]:+.3f} rad | "
-        f"{positions_deg[4]:+.1f} deg",
-
-        "Joint 6: "
-        f"{arm_positions[5]:+.3f} rad | "
-        f"{positions_deg[5]:+.1f} deg",
+        f"Joint 1: {arm_positions[0]:+.3f} rad | {positions_deg[0]:+.1f} deg",
+        f"Joint 2: {arm_positions[1]:+.3f} rad | {positions_deg[1]:+.1f} deg",
+        f"Joint 3: {arm_positions[2]:+.3f} rad | {positions_deg[2]:+.1f} deg",
+        f"Joint 4: {arm_positions[3]:+.3f} rad | {positions_deg[3]:+.1f} deg",
+        f"Joint 5: {arm_positions[4]:+.3f} rad | {positions_deg[4]:+.1f} deg",
+        f"Joint 6: {arm_positions[5]:+.3f} rad | {positions_deg[5]:+.1f} deg",
 
         "",
 
         f"Gripper position: {gripper_position:.3f}",
 
-        f"Gripper command: "
-        f"{'OPEN' if gripper_command == GRIPPER_OPEN else 'CLOSED'}",
+        f"Gripper command: {'OPEN' if gripper_command == GRIPPER_OPEN else 'CLOSED'}",
 
         "",
 
@@ -238,11 +288,11 @@ def update_display(
 
         "",
 
-        "C = Open Gripper",
+        "O = Open Gripper",
 
-        "O = Close Gripper",
+        "C = Close Gripper",
 
-        "ENTER = Reset Environment",
+        "ENTER = Reset to Home Position",
 
         "ESC = Quit",
 
@@ -289,13 +339,10 @@ def make_env():
         control_mode=ROBOT_CONTROL_MODE,
         domain_randomization=DOMAIN_RANDOMIZATION,
         reconfiguration_freq=None,
-
-        # sim_freq=SIM_FREQ,
-        # control_freq=CONTROL_FREQ,
-
     )
 
-    obs, info = env.reset(seed=SEED)
+    # Initial reset, followed by placement at the configured home pose.
+    reset_environment(env, seed=SEED)
 
     print("\nEnvironment loaded successfully.")
 
@@ -342,13 +389,10 @@ def teleoperate(env):
             f"Expected action shape (7,), got {action_shape}"
         )
 
-    # Initial gripper state.
     gripper_command = GRIPPER_OPEN
 
-    # Track whether the episode has ended.
     episode_done = False
 
-    # Terminal display timer.
     last_position_print = 0
 
     running = True
@@ -373,7 +417,7 @@ def teleoperate(env):
 
     print("\nOTHER:")
 
-    print("ENTER = RESET")
+    print("ENTER = RESET TO HOME POSITION")
     print("ESC = QUIT")
 
     print("\nControl frequency:", CONTROL_FREQ, "Hz")
@@ -434,9 +478,7 @@ def teleoperate(env):
 
         if reset_requested:
 
-            print("\nResetting environment...")
-
-            env.reset()
+            reset_environment(env)
 
             gripper_command = GRIPPER_OPEN
 
@@ -444,21 +486,17 @@ def teleoperate(env):
 
             last_position_print = 0
 
-            print("Environment reset successfully.")
-
             continue
 
         # ----------------------------------------------------
         # GENERATE ROBOT ACTION
         # ----------------------------------------------------
 
-        # Start with zero velocity for every joint.
         action = np.zeros(
             action_shape,
             dtype=np.float32
         )
 
-        # Only accept arm commands if the episode is active.
         if not episode_done:
 
             keys = pygame.key.get_pressed()
@@ -485,15 +523,6 @@ def teleoperate(env):
 
             obs, reward, terminated, truncated, info = env.step(action)
 
-            # Detect episode completion.
-            if check_episode_done(terminated, truncated):
-
-                episode_done = True
-
-                print("\n\nEpisode finished.")
-
-                print("Press ENTER when you want to reset.")
-
         # ----------------------------------------------------
         # RENDER ENVIRONMENT
         # ----------------------------------------------------
@@ -517,17 +546,11 @@ def teleoperate(env):
         # ----------------------------------------------------
 
         update_display(
-
             screen,
-
             font,
-
             env,
-
             gripper_command,
-
             episode_done
-
         )
 
         # ----------------------------------------------------
