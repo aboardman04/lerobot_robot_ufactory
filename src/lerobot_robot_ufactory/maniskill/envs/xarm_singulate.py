@@ -1,3 +1,4 @@
+#uses online xarm urdf
 from dataclasses import asdict, dataclass
 from typing import Any, Sequence, Union
 
@@ -14,7 +15,7 @@ from mani_skill.utils.scene_builder.table import TableSceneBuilder
 from mani_skill.utils.structs import Pose
 from .base_random_env import DefaultCameraEnv, DefaultRandomizationConfig
 from .robot.so101 import SO101
-from .robot.xarm6.xarm6 import XArm6 
+from .robot.xarm_ros2.xarm6.xarm6 import XArm6 
 
 @dataclass
 class SeparateRandomizationConfig(DefaultRandomizationConfig):

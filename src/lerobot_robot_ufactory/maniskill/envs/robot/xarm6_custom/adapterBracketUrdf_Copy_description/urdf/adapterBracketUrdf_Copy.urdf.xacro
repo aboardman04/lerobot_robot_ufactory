@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="adapterBracketUrdf_Copy">
+
+  <!-- Materials (shared across all assemblies) -->
+  <material name="ABS_Plastic">
+    <color rgba="0.965 0.965 0.953 1.0"/>
+  </material>
+  <material name="Steel">
+    <color rgba="0.627 0.627 0.627 1.0"/>
+  </material>
+
+  <!-- Assembly includes -->
+  <xacro:include filename="$(find adapterBracketUrdf_Copy_description)/urdf/assemblies/adapterBracketUrdf_Copy.urdf.xacro"/>
+
+  <!-- Instantiate assemblies -->
+  <xacro:adapterBracketUrdf_Copy prefix=""/>
+
+</robot>

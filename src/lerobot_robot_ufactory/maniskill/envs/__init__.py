@@ -1,7 +1,7 @@
 
 # custom robots
 import envs.robot.so101
-import envs.robot.xarm6.xarm6
+import envs.robot.xarm_ros2.xarm6.xarm6
 
 
 # custom envs

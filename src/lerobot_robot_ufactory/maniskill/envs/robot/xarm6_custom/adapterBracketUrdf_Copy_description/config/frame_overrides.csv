@@ -1,0 +1,9 @@
+link,parent_joint,joint_type,rule,original_roll_deg,original_pitch_deg,original_yaw_deg,post_roll_deg,post_pitch_deg,post_yaw_deg,role
+Gripper_Gear,Revolute_3,continuous,auto,0.000000,-90.000000,0.000000,-180.000000,0.000000,0.000000,revolute_axis_z
+adapterBracketUrdf_Copy_paraflex_fin_holder,Slider_10,prismatic,keep,90.000000,-89.998503,180.000000,90.000000,-89.998503,180.000000,unchanged
+adapterBracketUrdf_Copy_paraflex_fin_holder_2,Slider_12,prismatic,keep,90.000000,-89.998506,-0.000000,90.000000,-89.998506,-0.000000,unchanged
+adapterBracketUrdf_Copy_soft_fin,Rigid_13,fixed,keep,-121.261130,78.878873,148.254940,-121.261130,78.878873,148.254940,unchanged
+adapterBracketUrdf_Copy_soft_fin_2,Rigid_11,fixed,keep,-121.261121,78.878870,-31.745050,-121.261121,78.878870,-31.745050,unchanged
+adapter_bracket,Rigid_1,fixed,keep,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,unchanged
+base_link,,root,auto,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,root_x_forward_z_up
+paraflex_body_simple,Rigid_2,fixed,keep,-90.000000,-90.000000,0.000000,-90.000000,-90.000000,0.000000,unchanged

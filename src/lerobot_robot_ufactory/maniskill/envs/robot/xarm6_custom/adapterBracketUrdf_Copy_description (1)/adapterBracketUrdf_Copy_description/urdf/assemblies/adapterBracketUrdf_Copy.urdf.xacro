@@ -1,0 +1,271 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="adapterBracketUrdf_Copy_macro">
+
+  <xacro:macro name="adapterBracketUrdf_Copy" params="prefix">
+
+    <!-- Links -->
+    <link name="${prefix}base_link">
+      <inertial>
+        <origin xyz="-0.000777 -0.001193 -0.020645" rpy="0 0 0"/>
+        <mass value="1.560206"/>
+        <inertia ixx="9.973776e-04" ixy="-3.725487e-05" ixz="-1.460017e-05"
+                 iyy="9.552239e-04" iyz="-3.028752e-05" izz="1.168807e-03"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/base_link.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="Steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/base_link_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="${prefix}adapter_bracket">
+      <inertial>
+        <origin xyz="0.000000 0.000005 0.015803" rpy="0 0 0"/>
+        <mass value="0.068552"/>
+        <inertia ixx="2.852229e-05" ixy="0.000000e+00" ixz="0.000000e+00"
+                 iyy="2.041740e-05" iyz="-3.279463e-09" izz="4.176409e-05"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapter_bracket.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="ABS_Plastic"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapter_bracket_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="${prefix}paraflex_body_simple">
+      <inertial>
+        <origin xyz="0.104835 0.147542 0.344254" rpy="0 0 0"/>
+        <mass value="0.985445"/>
+        <inertia ixx="8.322551e-04" ixy="3.354737e-06" ixz="-6.644554e-05"
+                 iyy="7.962745e-04" iyz="1.590856e-06" izz="1.024743e-03"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/paraflex_body_simple.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="Steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/paraflex_body_simple_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="${prefix}Gripper_Gear">
+      <inertial>
+        <origin xyz="-0.000000 0.000000 -0.002570" rpy="0 0 0"/>
+        <mass value="0.013298"/>
+        <inertia ixx="1.000000e-06" ixy="0.000000e+00" ixz="0.000000e+00"
+                 iyy="1.000000e-06" iyz="-1.137561e-12" izz="1.018959e-06"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.030478 -0.007587 -0.030001" rpy="3.141593 1.570796 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/Gripper_Gear.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="Steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0.030478 -0.007587 -0.030001" rpy="3.141593 1.570796 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/Gripper_Gear_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="${prefix}adapterBracketUrdf_Copy_paraflex_fin_holder">
+      <inertial>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+        <mass value="0.001000"/>
+        <inertia ixx="1.000000e-06" ixy="0.000000e+00" ixz="0.000000e+00"
+                 iyy="1.000000e-06" iyz="0.000000e+00" izz="1.000000e-06"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_paraflex_fin_holder.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="ABS_Plastic"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_paraflex_fin_holder_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="${prefix}adapterBracketUrdf_Copy_paraflex_fin_holder_2">
+      <inertial>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/>
+        <mass value="0.001000"/>
+        <inertia ixx="1.000000e-06" ixy="0.000000e+00" ixz="0.000000e+00"
+                 iyy="1.000000e-06" iyz="0.000000e+00" izz="1.000000e-06"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_paraflex_fin_holder_2.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="ABS_Plastic"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_paraflex_fin_holder_2_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="${prefix}adapterBracketUrdf_Copy_soft_fin_2">
+      <inertial>
+        <origin xyz="0.846468 1.016468 0.169343" rpy="0 0 0"/>
+        <mass value="0.087367"/>
+        <inertia ixx="7.342983e-06" ixy="3.396420e-06" ixz="-2.146716e-06"
+                 iyy="2.821506e-05" iyz="3.383225e-07" izz="2.875173e-05"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_soft_fin_2.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="Steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_soft_fin_2_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <link name="${prefix}adapterBracketUrdf_Copy_soft_fin">
+      <inertial>
+        <origin xyz="0.846468 1.016468 0.169343" rpy="0 0 0"/>
+        <mass value="0.087367"/>
+        <inertia ixx="7.342983e-06" ixy="3.396420e-06" ixz="-2.146716e-06"
+                 iyy="2.821506e-05" iyz="3.383225e-07" izz="2.875173e-05"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_soft_fin.dae" scale="1 1 1"/>
+        </geometry>
+        <material name="Steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+        <geometry>
+          <mesh filename="package://adapterBracketUrdf_Copy_description/meshes/adapterBracketUrdf_Copy/adapterBracketUrdf_Copy_soft_fin_collision.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Joints (internal to assembly) -->
+    <joint name="${prefix}Rigid_1" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}adapter_bracket"/>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+    </joint>
+
+    <joint name="${prefix}Rigid_2" type="fixed">
+      <parent link="${prefix}adapter_bracket"/>
+      <child link="${prefix}paraflex_body_simple"/>
+      <origin xyz="-0.146877 -0.340425 -0.055506" rpy="-1.570796 -1.570796 0.000000"/>
+    </joint>
+
+    <joint name="${prefix}Revolute_3" type="continuous">
+      <parent link="${prefix}paraflex_body_simple"/>
+      <child link="${prefix}Gripper_Gear"/>
+      <origin xyz="0.134499 0.147137 0.347895" rpy="-1.570796 0.000000 1.570796"/>
+      <axis xyz="0.000000 0.000000 1.000000"/>
+      <limit effort="100.0" velocity="1.00"/>
+    </joint>
+
+    <joint name="${prefix}Slider_10" type="prismatic">
+      <parent link="${prefix}paraflex_body_simple"/>
+      <child link="${prefix}adapterBracketUrdf_Copy_paraflex_fin_holder"/>
+      <origin xyz="-0.124043 -0.081048 -0.004550" rpy="0.000000 0.000000 -0.000026"/>
+      <axis xyz="0.000026 -1.000000 0.000000"/>
+      <limit lower="-1000.000000" upper="1000.000000" effort="100.0" velocity="1.00"/>
+    </joint>
+
+    <joint name="${prefix}Slider_12" type="prismatic">
+      <parent link="${prefix}paraflex_body_simple"/>
+      <child link="${prefix}adapterBracketUrdf_Copy_paraflex_fin_holder_2"/>
+      <origin xyz="-0.124043 0.375301 0.700460" rpy="3.141593 0.000000 0.000026"/>
+      <axis xyz="-0.000026 1.000000 0.000000"/>
+      <limit lower="-1000.000000" upper="1000.000000" effort="100.0" velocity="1.00"/>
+    </joint>
+
+    <joint name="${prefix}Rigid_11" type="fixed">
+      <parent link="${prefix}adapterBracketUrdf_Copy_paraflex_fin_holder"/>
+      <child link="${prefix}adapterBracketUrdf_Copy_soft_fin_2"/>
+      <origin xyz="1.313634 1.129818 0.269669" rpy="0.000000 0.101659 2.975983"/>
+    </joint>
+
+    <joint name="${prefix}Rigid_13" type="fixed">
+      <parent link="${prefix}adapterBracketUrdf_Copy_paraflex_fin_holder_2"/>
+      <child link="${prefix}adapterBracketUrdf_Copy_soft_fin"/>
+      <origin xyz="1.313634 1.129818 0.269669" rpy="0.000000 0.101659 2.975983"/>
+    </joint>
+
+    <!-- ROS 2 control: generated generic system -->
+    <ros2_control name="${prefix}adapterBracketUrdf_Copy_system" type="system">
+      <hardware>
+        <plugin>mock_components/GenericSystem</plugin>
+        <param name="cmd_topic">sim/adapterBracketUrdf_Copy_system/cmd</param>
+        <param name="state_topic">sim/adapterBracketUrdf_Copy_system/state</param>
+      </hardware>
+
+      <joint name="${prefix}Revolute_3">
+        <command_interface name="position"/>
+        <command_interface name="velocity"/>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="${prefix}Slider_10">
+        <command_interface name="position"/>
+        <command_interface name="velocity"/>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+      <joint name="${prefix}Slider_12">
+        <command_interface name="position"/>
+        <command_interface name="velocity"/>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+    </ros2_control>
+
+  </xacro:macro>
+
+</robot>
